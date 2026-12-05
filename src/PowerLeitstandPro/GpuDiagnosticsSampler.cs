@@ -107,7 +107,8 @@ internal sealed class GpuDiagnosticsSampler : IDisposable
         {
             if (_sensors is null)
             {
-                var computer = new Computer { IsGpuEnabled = true };
+                // LibreHardwareMonitor initializes Intel GPU monitoring only when CPU monitoring is enabled.
+                var computer = new Computer { IsCpuEnabled = true, IsGpuEnabled = true };
                 try { computer.Open(); _sensors = computer; }
                 catch { computer.Close(); throw; }
             }
@@ -118,7 +119,10 @@ internal sealed class GpuDiagnosticsSampler : IDisposable
                 var temperature = hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Temperature
                     && (s.Name.Equals("GPU Core", StringComparison.OrdinalIgnoreCase) || s.Name.Equals("GPU", StringComparison.OrdinalIgnoreCase))
                     && s.Value is >= 0 and <= 150)?.Value;
-                sensors.Add(new(hardware.Identifier.ToString(), hardware.Name, null, temperature, null, null, null, false, "LibreHardwareMonitor"));
+                var usage = hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load
+                    && s.Name.Equals("GPU Core", StringComparison.OrdinalIgnoreCase)
+                    && s.Value is >= 0 and <= 100)?.Value;
+                sensors.Add(new(hardware.Identifier.ToString(), hardware.Name, usage, temperature, null, null, null, false, "LibreHardwareMonitor"));
             }
             foreach (var sensor in sensors)
             {
@@ -126,7 +130,7 @@ internal sealed class GpuDiagnosticsSampler : IDisposable
                 if (matches.Length == 1 && sensors.Count(s => s.Name.Equals(sensor.Name, StringComparison.OrdinalIgnoreCase)) == 1)
                 {
                     var index = Array.IndexOf(displays, matches[0]);
-                    displays[index] = matches[0] with { Temperature = sensor.Temperature, Source = sensor.Source };
+                    displays[index] = matches[0] with { Usage = sensor.Usage, Temperature = sensor.Temperature, Source = sensor.Source };
                 }
                 else
                 {

@@ -66,7 +66,7 @@ public partial class WindowsUpdatesPage
     internal void ApplyProgressPalette(ThemePalette palette)
     {
         OperationProgress.ApplyPalette(palette); SearchProgress.ApplyPalette(palette);
-        _manufacturerPalette = palette; _manufacturerView?.SetPalette(palette); _programView?.SetPalette(palette);
+        _manufacturerPalette = palette; _manufacturerView?.SetPalette(palette); _programView?.SetPalette(palette); _privacyToolsView?.SetPalette(palette);
     }
 
     private void RefreshOperationLanguage()
@@ -159,6 +159,7 @@ public partial class WindowsUpdatesPage
         _programView?.RefreshAvailability();
         UpdateWinGetCaption();
         _manufacturerView?.RefreshAvailability();
+        _privacyToolsView?.RefreshAvailability();
         var activeItems = _software.Concat(_drivers);
         InstallUpdatesButton.IsEnabled = free && activeItems.Any(x => _selected.Contains(x.Key) && !_stale.Contains(x.Key) && !x.RequiresUserInput);
         CancelOperationButton.IsEnabled = _installOperation && !_stopping && !_terminalReceived;

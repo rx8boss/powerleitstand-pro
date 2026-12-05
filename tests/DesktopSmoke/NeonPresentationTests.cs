@@ -105,7 +105,7 @@ internal static class NeonPresentationTests
                     Assert(Glow(header) is { IsVisible: true } && Glow(update) is { IsVisible: true },
                         $"{theme} Seite 4 hat leuchtende Karten: {FrameState(header)}, {FrameState(update)} {dispatcherErrors.FirstOrDefault()}");
                     Assert(((Button)page.FindName("ProgramsButton")).Effect is DropShadowEffect, theme + " Seite-4-Schaltfläche hat Neon");
-                    foreach (var open in new Func<FrameworkElement>[] { () => page.ShowManufacturerSoftware(inspect: false), () => page.ShowPrograms(inspect: false) })
+                    foreach (var open in new Func<FrameworkElement>[] { () => page.ShowManufacturerSoftware(inspect: false), () => page.ShowPrograms(inspect: false), () => page.ShowPrivacyTools() })
                     {
                         var view = open();
                         bool HasGlow() => page.CardSurfaces.Any(card => card.IsVisible && view.IsAncestorOf(card) && Glow(card) is { IsVisible: true });

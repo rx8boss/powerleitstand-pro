@@ -10,7 +10,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>PowerLeitstand-PRO</AssemblyName>
-    <Version>1.1.9-hotfix.8</Version>
+    <Version>1.1.10</Version>
     <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
   </PropertyGroup>
 
@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.2.0" />
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" />
     <EmbeddedResource Include="ProgramCatalog.json" LogicalName="PowerControlProWpf.ProgramCatalog.json" />
+    <EmbeddedResource Include="Assets\Win11Debloat-offline.zip" LogicalName="PowerControlProWpf.Win11Debloat-offline.zip" />
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>DesktopSmoke</_Parameter1></AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>ActionSmoke</_Parameter1></AssemblyAttribute>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>UpdateSmoke</_Parameter1></AssemblyAttribute>

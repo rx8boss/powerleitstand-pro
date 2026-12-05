@@ -28,10 +28,12 @@ public partial class MainWindow
     private RepairTool? _selectedRepairTool;
     private int? _repairCategory;
     private RepairTile[] _repairCategoryTiles = [];
+    private RepairTile _scheduledTasksTile;
     private readonly Dictionary<RepairTool, RepairTile> _repairToolTiles = [];
     private IEnumerable<Button> RepairToolButtons => _repairToolTiles.Values.Select(tile => tile.Button);
     private IEnumerable<Button> RepairNavigationButtons => _repairCategoryTiles.Select(tile => tile.Button)
-        .Append(RepairBackButton).Concat(RepairToolButtons);
+        .Append(RepairBackButton).Concat(RepairToolButtons)
+        .Concat(_scheduledTasksTile.Button is { } tasks ? [tasks] : Array.Empty<Button>());
 
     private void BuildRepairToolGroups()
     {
@@ -71,19 +73,28 @@ public partial class MainWindow
                 tile.Button.Click += async (_, _) => await StartRepairAsync(tool);
                 _repairToolTiles.Add(tool, tile);
             }
+            _scheduledTasksTile = CreateRepairTile("\uE823", 14, 2);
+            _scheduledTasksTile.Button.Click += (_, _) =>
+            {
+                if (IsBusy) return;
+                new ScheduledTasksWindow(this, ThemePalette.For(SelectedTheme()), _english).ShowDialog();
+            };
             ShowRepairCategory(null);
         }
 
         for (var index = 0; index < RepairCategories.Length; index++)
         {
             var category = RepairCategories[index];
-            var count = RepairTool.All.Count(tool => tool.Group == index);
+            var count = RepairTool.All.Count(tool => tool.Group == index) + (index == 2 ? 1 : 0);
             SetRepairTileText(_repairCategoryTiles[index], _english ? category.En : category.De,
                 _english ? category.DescriptionEn : category.DescriptionDe,
                 _english ? count == 1 ? "1 tool" : $"{count} tools" : count == 1 ? "1 Werkzeug" : $"{count} Werkzeuge");
         }
         foreach (var (tool, tile) in _repairToolTiles)
             SetRepairTileText(tile, tool.Title(_english), RepairTileDescription(tool), tool.Caption);
+        SetRepairTileText(_scheduledTasksTile, _english ? "Scheduled tasks" : "Geplante Aufgaben",
+            _english ? "View Windows and third-party background tasks" : "Windows- und Programmaufgaben im Hintergrund ansehen",
+            _english ? "View tasks" : "Aufgaben ansehen");
 
         UpdateRepairCategoryHeader();
         if (_repairCategory == 3 && _networkViewEnglish != _english) BuildNetworkView();
@@ -106,6 +117,7 @@ public partial class MainWindow
             : _repairCategoryTiles;
         foreach (var tile in tiles)
             RepairToolGroups.Children.Add(tile.Button);
+        if (category == 2) RepairToolGroups.Children.Add(_scheduledTasksTile.Button);
         if (category == 3) BuildNetworkView();
         UpdateRepairCategoryHeader();
         UpdateRepairTileLayout();
@@ -158,6 +170,7 @@ public partial class MainWindow
     private void UpdateRepairTileAvailability()
     {
         foreach (var button in RepairToolButtons) button.IsEnabled = !IsBusy;
+        if (_scheduledTasksTile.Button is { } tasks) tasks.IsEnabled = !IsBusy;
         UpdateNetworkActions();
         RepairBackButton.IsEnabled = !_repairRunning;
     }

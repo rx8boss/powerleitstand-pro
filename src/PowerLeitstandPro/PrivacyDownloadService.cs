@@ -11,6 +11,8 @@ internal sealed record PrivacyProgress(long Received, long? Total);
 internal interface IPrivacyDownloadService
 {
     string DownloadsDirectory { get; }
+    string LocalCachePath => string.Empty;
+    Task<string?> TryGetCachedFileAsync(CancellationToken token) => Task.FromResult<string?>(null);
     Task<string> DownloadAsync(bool licenseAccepted, IProgress<PrivacyProgress> progress, CancellationToken token);
     Task OpenAsync(string path);
 }
@@ -24,6 +26,8 @@ internal sealed class PrivacyDownloadService : IPrivacyDownloadService
     private readonly Func<CancellationToken, Task<Uri>> _resolve;
     private readonly Func<Uri, CancellationToken, Task<System.Net.Http.HttpResponseMessage>> _download;
     public string DownloadsDirectory { get; }
+    internal string CachePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Power Control PRO", "Tools", "OOSU10", "OOSU10.exe");
+    public string LocalCachePath => CachePath;
     internal PrivacyDownloadService(string? directory = null, Func<string, string, bool>? verify = null,
         Func<CancellationToken, Task<Uri>>? resolve = null,
         Func<Uri, CancellationToken, Task<System.Net.Http.HttpResponseMessage>>? download = null)
@@ -39,6 +43,14 @@ internal sealed class PrivacyDownloadService : IPrivacyDownloadService
         var result = SHGetKnownFolderPath(ref folder, 0, IntPtr.Zero, out var pointer);
         try { Marshal.ThrowExceptionForHR(result); return Marshal.PtrToStringUni(pointer) ?? throw new IOException("Downloads folder unavailable"); }
         finally { if (pointer != IntPtr.Zero) Marshal.FreeCoTaskMem(pointer); }
+    }
+    public async Task<string?> TryGetCachedFileAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!File.Exists(CachePath)) return null;
+        if (await Task.Run(() => _verify(CachePath, ExpectedPublisher), token)) return CachePath;
+        try { File.Delete(CachePath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        return null;
     }
     internal static Uri ResolvePage(string html)
     {
@@ -87,15 +99,35 @@ internal sealed class PrivacyDownloadService : IPrivacyDownloadService
             token.ThrowIfCancellationRequested();
             // No executable is opened before Authenticode trust and the expected organization are confirmed.
             if (!await Task.Run(() => _verify(partial, ExpectedPublisher), token)) throw new InvalidDataException("Signatur/Herausgeber nicht bestätigt. / Signature/publisher not confirmed.");
-            token.ThrowIfCancellationRequested(); File.Move(partial, target); return target;
+            token.ThrowIfCancellationRequested(); File.Move(partial, target);
+            try
+            {
+                var cacheDirectory = Path.GetDirectoryName(CachePath)!; Directory.CreateDirectory(cacheDirectory);
+                var cachePartial = CachePath + ".partial";
+                try
+                {
+                    File.Copy(target, cachePartial, overwrite: true);
+                    if (!await Task.Run(() => _verify(cachePartial, ExpectedPublisher), token)) throw new InvalidDataException("Cached signature/publisher not confirmed");
+                    File.Move(cachePartial, CachePath, overwrite: true);
+                }
+                finally { try { File.Delete(cachePartial); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Keep the verified Downloads copy usable if the app-local cache cannot be written.
+            }
+            return target;
         }
         finally { try { File.Delete(partial); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
     public async Task OpenAsync(string path)
     {
         var directory = Path.GetFullPath(DownloadsDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!Path.GetFullPath(path).StartsWith(directory, StringComparison.OrdinalIgnoreCase) || !await Task.Run(() => _verify(path, ExpectedPublisher))) throw new InvalidDataException("Signature/publisher not confirmed");
-        using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }) ?? throw new IOException("O&O konnte nicht geöffnet werden. / Could not open O&O.");
+        var fullPath = Path.GetFullPath(path);
+        var isDownload = fullPath.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
+        var isCache = fullPath.Equals(Path.GetFullPath(CachePath), StringComparison.OrdinalIgnoreCase);
+        if ((!isDownload && !isCache) || !await Task.Run(() => _verify(fullPath, ExpectedPublisher))) throw new InvalidDataException("Signature/publisher not confirmed");
+        using var process = Process.Start(new ProcessStartInfo(fullPath) { UseShellExecute = true }) ?? throw new IOException("O&O konnte nicht geöffnet werden. / Could not open O&O.");
         await process.WaitForExitAsync();
     }
 }

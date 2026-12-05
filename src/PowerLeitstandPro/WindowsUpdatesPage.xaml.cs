@@ -23,13 +23,14 @@ public partial class WindowsUpdatesPage : UserControl
     private bool _english;
     private ManufacturerSoftwareView? _manufacturerView;
     private ProgramCatalogView? _programView;
+    private PrivacyToolsView? _privacyToolsView;
     private ProgramAssets? _programAssets;
     internal ProgramCatalogView? ProgramView => _programView;
     internal Action? ProgramOverlayChanged { get; set; }
     internal bool PrivacyWorking { get; set; }
     internal string? ExternalOperationLabel(bool english) => _programView?.IsWorking == true
         ? english ? "Program installation active" : "Programminstallation aktiv"
-        : PrivacyWorking ? english ? "O&O download / application active" : "O&O-Download / Anwendung aktiv" : null;
+        : PrivacyWorking ? english ? "Privacy tool active" : "Datenschutzwerkzeug aktiv" : null;
     internal void ConfigureProgramAssets(string directory) => _programAssets ??= new ProgramAssets(directory);
     private ProgramAssets Assets => _programAssets ??= new ProgramAssets(System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Power Control PRO", "App Icons"));
@@ -45,7 +46,7 @@ public partial class WindowsUpdatesPage : UserControl
     internal Action? ManufacturerPresentationChanged { get; set; }
     internal ManufacturerSoftwareView? ManufacturerView => _manufacturerView;
     internal bool HasInstallOverlay => OperationSurface.IsVisible;
-    internal IEnumerable<Border> CardSurfaces => new[] { HeaderSurface, SearchSurface, UpdatesSurface, EsuSurface, DriversSurface, StartupSurface }.Concat(_manufacturerView?.CardSurfaces ?? []).Concat(_programView?.CardSurfaces ?? []);
+    internal IEnumerable<Border> CardSurfaces => new[] { HeaderSurface, SearchSurface, UpdatesSurface, EsuSurface, DriversSurface, StartupSurface }.Concat(_manufacturerView?.CardSurfaces ?? []).Concat(_programView?.CardSurfaces ?? []).Concat(_privacyToolsView?.CardSurfaces ?? []);
     internal bool IsCompactLayout { get; private set; }
 
     public WindowsUpdatesPage()
@@ -66,8 +67,7 @@ public partial class WindowsUpdatesPage : UserControl
         PrivacyButton.Click += (_, _) =>
         {
             if (HostBusy() || _working) return;
-            try { new PrivacyDownloadWindow(Window.GetWindow(this)!, this, _manufacturerPalette, _english).ShowDialog(); }
-            catch (Exception e) { WriteLog?.Invoke(UiText.Error(e, _english)); }
+            ShowPrivacyTools();
         };
         EsuDetailsButton.Click += (_, _) =>
         {
@@ -108,7 +108,7 @@ public partial class WindowsUpdatesPage : UserControl
         const string shield = "M 12,1 L 21,5 V 12 C 21,18 16,22 12,24 C 8,22 3,18 3,12 V 5 Z";
         SetAction(ManufacturersButton, Label("Hersteller-Software", "Manufacturer software"), chip);
         SetAction(ProgramsButton, Label("Programme", "Programs"), "M 2,2 H 10 V 10 H 2 Z M 15,2 H 23 V 10 H 15 Z M 2,15 H 10 V 23 H 2 Z M 15,15 H 23 V 23 H 15 Z");
-        SetAction(PrivacyButton, "O&O ShutUp10", shield + " M 8,12 L 11,15 L 17,8");
+        SetAction(PrivacyButton, Label("Datenschutz-Tools", "Privacy tools"), shield + " M 8,12 L 11,15 L 17,8");
         SetAction(SearchUpdatesButton, Label("Updates suchen", "Check for updates"), search);
         SetAction(OpenStartupButton, Label("Autostart öffnen", "Open startup apps"), "M 3,4 H 21 V 20 H 3 Z M 7,8 H 17 M 7,12 H 17 M 7,16 H 13");
         SetAction(CheckDriversButton, Label("Treiber prüfen", "Check drivers"), chip);
@@ -123,6 +123,7 @@ public partial class WindowsUpdatesPage : UserControl
         UpdateResponsiveLayout();
         _manufacturerView?.SetLanguage(english);
         _programView?.SetLanguage(english);
+        _privacyToolsView?.SetLanguage(english);
         UpdateScrollHint();
         UpdateWinGetCaption();
     }
@@ -252,7 +253,7 @@ public partial class WindowsUpdatesPage : UserControl
         Toolbar.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
         ManufacturersButton.Width = IsCompactLayout ? 155 : _english ? 184 : 166;
         ProgramsButton.Width = IsCompactLayout ? 105 : 128;
-        PrivacyButton.Width = IsCompactLayout ? 140 : 158;
+        PrivacyButton.Width = IsCompactLayout ? 128 : 140;
         ProgramsButton.Margin = PrivacyButton.Margin = new Thickness(IsCompactLayout ? 6 : 8, 0, 0, 0);
         foreach (var button in new[] { ManufacturersButton, ProgramsButton, PrivacyButton })
         {
@@ -265,6 +266,7 @@ public partial class WindowsUpdatesPage : UserControl
                 icon.Margin = new Thickness(0, 0, IsCompactLayout ? 6 : 8, 0);
             }
         }
+        PrivacyButton.Height = IsCompactLayout ? 30 : 33;
         foreach (var card in new[] { HeaderSurface, SearchSurface, UpdatesSurface, EsuSurface, DriversSurface, StartupSurface })
         {
             card.Margin = new Thickness(0, 0, 0, IsCompactLayout ? 5 : 8);
@@ -316,6 +318,24 @@ public partial class WindowsUpdatesPage : UserControl
         _programView?.CloseInfo();
         ManufacturerHost.Visibility = Visibility.Collapsed; OverviewRoot.Visibility = Visibility.Visible;
         RefreshAvailability(); ManufacturerPresentationChanged?.Invoke();
+    }
+    internal PrivacyToolsView ShowPrivacyTools()
+    {
+        if (_privacyToolsView is null)
+        {
+            _privacyToolsView = new PrivacyToolsView(this)
+            {
+                HostBusy = () => HostBusy(), Back = ShowUpdateOverview,
+                WorkStateChanged = active => WorkStateChanged?.Invoke(active),
+                PresentationChanged = () => ManufacturerPresentationChanged?.Invoke(),
+                WriteLog = line => WriteLog?.Invoke(line),
+                WriteErrorLog = error => { if (WriteErrorLog is not null) WriteErrorLog(error); else WriteLog?.Invoke(error.Source + ": ERROR · " + error.Message); }
+            };
+        }
+        _privacyToolsView.SetPalette(_manufacturerPalette); _privacyToolsView.SetLanguage(_english);
+        _programView?.CloseInfo(); ManufacturerHost.Content = _privacyToolsView;
+        OverviewRoot.Visibility = Visibility.Collapsed; ManufacturerHost.Visibility = Visibility.Visible;
+        ManufacturerPresentationChanged?.Invoke(); return _privacyToolsView;
     }
     internal ProgramCatalogView ShowPrograms(bool inspect = true)
     {

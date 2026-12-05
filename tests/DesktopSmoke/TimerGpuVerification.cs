@@ -12,7 +12,7 @@ internal static class TimerGpuVerification
     internal static int Run(App app, string output)
     {
         {
-            var hardware = new LibreHardwareMonitor.Hardware.Computer { IsGpuEnabled = true };
+            var hardware = new LibreHardwareMonitor.Hardware.Computer { IsCpuEnabled = true, IsGpuEnabled = true };
             hardware.Open();
             foreach (var gpu in hardware.Hardware.Where(h => h.HardwareType is LibreHardwareMonitor.Hardware.HardwareType.GpuAmd
                 or LibreHardwareMonitor.Hardware.HardwareType.GpuIntel or LibreHardwareMonitor.Hardware.HardwareType.GpuNvidia))
