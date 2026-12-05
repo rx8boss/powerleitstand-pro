@@ -30,19 +30,11 @@ body:
     validations:
       required: true
 
-  - type: dropdown
+  - type: input
     id: area
     attributes:
       label: Betroffener Bereich / Affected area
-      options:
-        - Sofortaktionen / Immediate actions
-        - Timer
-        - Benutzerübersicht / User overview
-        - Windows-Reparatur / Windows repair
-        - Optionen und Design / Settings and themes
-        - Tray-Menü / Tray menu
-        - Protokolle / Logs
-        - Anderer Bereich / Other
+      placeholder: "z. B. Timer, Windows-Reparatur / e.g. Timer, Windows repair"
     validations:
       required: true
 

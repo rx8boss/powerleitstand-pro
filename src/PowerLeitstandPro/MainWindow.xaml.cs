@@ -633,9 +633,6 @@ public partial class MainWindow : Window
         PageStatusBarRow.Height = new GridLength(105);
         HeaderLayout.ColumnDefinitions[0].Width = new GridLength(245 * factor);
         HeaderLayout.ColumnDefinitions[2].Width = new GridLength(205 * factor);
-        var footerSideWidth = _effectiveSizeIndex >= 2 ? 220 : 175;
-        FooterLayout.ColumnDefinitions[0].Width = new GridLength(footerSideWidth);
-        FooterLayout.ColumnDefinitions[2].Width = new GridLength(footerSideWidth);
         var programInfo = _updatesPage?.ProgramView?.Info?.Frame;
 
         foreach (var textBlock in FindVisualChildren<TextBlock>(Root))
@@ -677,6 +674,7 @@ public partial class MainWindow : Window
         BrandLogo.Width = BrandLogo.Height = 34;
         FooterBoltIcon.Width = FooterBoltIcon.Height = 13;
         GitHubProjectButton.FontSize = 9;
+        FeedbackButton.FontSize = GitHubProjectButton.FontSize;
         FooterBrandLabel.FontSize = InstalledVersionText.FontSize = 9;
 
         foreach (var button in new[] { ShutdownButton, RestartButton, LogoutButton, LockButton, TimerShutdown, TimerLock, TimerRestart })
@@ -1611,6 +1609,7 @@ public partial class MainWindow : Window
             ? "Manual launches only; Windows autostart does not request UAC."
             : "Nur bei manuellem Start; Windows-Autostart bleibt ohne UAC-Abfrage.";
         GitHubProjectButton.ToolTip = _english ? "Open GitHub project" : "GitHub-Projekt öffnen";
+        FeedbackButton.ToolTip = _english ? "Send feedback or report a bug" : "Feedback geben oder Fehler melden";
         SetComboContents(SizeBox, _english ? new[] { "Automatic", "Compact · 860 × 620", "Standard · 900 × 650", "Extended · 1050 × 670", "Large · 1200 × 760" } : new[] { "Automatisch", "Kompakt · 860 × 620", "Standard · 900 × 650", "Erweitert · 1050 × 670", "Groß · 1200 × 760" });
         SetComboContents(WarningSoundBox, _english
             ? new[] { "Alarm", "Beep", "Chime", "Siren", "Double tone", "Triple tone", "Gong", "Signal", "Urgent", "Digital", "System alert", "System warning" }

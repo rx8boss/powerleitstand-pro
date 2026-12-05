@@ -1,0 +1,19 @@
+name: Feedback geben / Send feedback
+description: Teile eine Idee oder Rückmeldung zu PowerLeitstand PRO. / Share an idea or feedback about PowerLeitstand PRO.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dieses Feedback ist öffentlich. Prüfe Text und Anhänge vor dem Absenden auf persönliche Daten.
+        Feedback is public. Review your text and attachments for personal information before submitting.
+  - type: input
+    id: app-version
+    attributes:
+      label: App-Version / App version
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback
+      description: Was gefällt dir oder was würdest du ändern? / What do you like or what would you change?
+    validations:
+      required: true

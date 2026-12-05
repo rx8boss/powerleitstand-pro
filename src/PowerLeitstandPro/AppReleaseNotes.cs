@@ -6,25 +6,19 @@ namespace PowerControlProWpf;
 internal static class AppReleaseNotes
 {
     internal const string German = """
-        Neu in Version 1.1.10
+        Neu in Version 1.1.11
 
-        • **Geplante Aufgaben** Aufgaben suchen und filtern. Eigene unterstützte Aufgaben mit Administratorrechten bearbeiten, als XML sichern und nach Bestätigung löschen.
-        • **Datenschutz-Tools** O&O ShutUp10++ nach offiziellem Download und Signaturprüfung lokal öffnen. Win11Debloat 2026.10.30 ist offline eingebettet und kann auf neuere stabile Releases prüfen.
-        • **Updates und Sicherungen** Kanäle für stabile Versionen, Hotfixes und Betas, Versionshinweise und bis zu acht Programmsicherungen.
-        • **Anzeige** Neon auf allen vier Seiten, stabilere Timer-Schrift und automatische Erkennung mehrerer GPUs. Temperaturen werden angezeigt, sofern Sensorwerte verfügbar sind.
-        • **Programme** Schnellere Liste installierter Programme und Windows-Apps, getrennte Filter und ein gemeinsamer Deinstallationsdialog.
-        • **Portable EXE** Die benötigte .NET-Desktoplaufzeit ist enthalten.
+        • **Feedback** Die neue Schaltfläche in der Fußleiste öffnet eine kurze Anleitung zur GitHub-Anmeldung.
+        • **Fehler melden** Die App übernimmt die eingegebenen Angaben in das GitHub-Formular. Ein optionaler Protokollauszug kann vorher geprüft und bearbeitet werden.
+        • **Anhänge** Vollständige Protokolle und Screenshots lassen sich nach der Prüfung direkt auf GitHub hinzufügen.
         """;
 
     internal const string English = """
-        New in version 1.1.10
+        New in version 1.1.11
 
-        • **Scheduled tasks** Search and filter tasks. With administrator privileges, edit supported tasks owned by the current user, export them to XML, and delete them after confirmation.
-        • **Privacy tools** Open O&O ShutUp10++ locally after the official download and signature check. Win11Debloat 2026.10.30 is bundled for offline use and can check for newer stable releases.
-        • **Updates and backups** Channels for stable releases, hotfixes, and betas, release notes, and up to eight application backups.
-        • **Display** Neon styling on all four pages, more consistent timer text sizing, and automatic detection of multiple GPUs. Temperatures are shown when sensor readings are available.
-        • **Programs** Faster installed programs and Windows apps list, separate filters, and a shared uninstall dialog.
-        • **Portable EXE** The required .NET desktop runtime is included.
+        • **Feedback** The new footer button opens a quick guide to signing in to GitHub.
+        • **Bug reports** The app fills in the GitHub form with your entries. An optional log excerpt can be reviewed and edited before opening GitHub.
+        • **Attachments** Full logs and screenshots can be added directly on GitHub after review.
         """;
 
     internal const string Current = "## Deutsch\n" + German + "\n\n## English\n" + English;
